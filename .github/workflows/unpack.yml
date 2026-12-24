@@ -1,0 +1,22 @@
+name: Unpack assets
+on:
+  workflow_dispatch:
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract games and templates
+        run: |
+          unzip -o assets.zip
+          rm -f assets.zip
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add games templates
+          git commit -m "Add games and templates"
+          git push
