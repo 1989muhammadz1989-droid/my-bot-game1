@@ -1,0 +1,46 @@
+name: Extract ZIP Assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - "assets.zip"
+      - ".github/workflows/extract_zip.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Check and unpack assets.zip
+        run: |
+          if [ ! -f assets.zip ]; then
+            echo "assets.zip not found yet"
+            exit 0
+          fi
+          mkdir -p _unpack
+          unzip -o assets.zip -d _unpack
+          find _unpack -maxdepth 4 -type d
+          if [ -d "_unpack/games" ]; then
+            cp -r _unpack/games .
+          fi
+          if [ -d "_unpack/templates" ]; then
+            cp -r _unpack/templates .
+          fi
+          rm -rf _unpack assets.zip
+
+      - name: Commit extracted folders
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Extract games and templates"
+            git push
+          fi
